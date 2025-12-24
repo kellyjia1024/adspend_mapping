@@ -1,0 +1,346 @@
+import React, { useState } from 'react';
+import { ArrowDown, Info, DollarSign, Layers, PieChart, TrendingUp, AlertCircle, ShieldCheck, Target, Server, Briefcase, Building2 } from 'lucide-react';
+
+const AdSpendWaterfall = () => {
+  const [activeScenario, setActiveScenario] = useState('openWeb');
+  const [selectedStep, setSelectedStep] = useState(null);
+
+  // Data definitions for different scenarios
+  const scenarios = {
+    openWeb: {
+      title: "Open Internet Programmatic",
+      description: "The fragmented supply chain. High transparency potential, but significant 'ad tech tax' due to multiple intermediaries.",
+      steps: [
+        {
+          id: 'agency',
+          label: "Agency & Trading Desk",
+          value: 15,
+          color: "bg-blue-500",
+          icon: <Briefcase size={20} />,
+          role: "Service & Strategy",
+          companies: ["WPP", "Omnicom (OMC)", "Publicis", "Interpublic (IPG)", "Dentsu"],
+          analystNote: "Managed service fees. Often under pressure as brands bring programmatic in-house (hybrid models). Margin relies on strategy/planning, not just execution."
+        },
+        {
+          id: 'dsp',
+          label: "DSP (Demand Side)",
+          value: 12,
+          color: "bg-indigo-500",
+          icon: <Target size={20} />,
+          role: "Bidding Tech",
+          companies: ["The Trade Desk (TTD)", "Google DV360", "Amazon DSP", "Criteo", "Viant"],
+          analystNote: "The buy-side engine. Key metric: ROAS. Consolidating into fewer, larger players (TTD, DV360). AI is shifting value here by improving matching efficiency."
+        },
+        {
+          id: 'data',
+          label: "Data, Identity & Verification",
+          value: 8,
+          color: "bg-purple-500",
+          icon: <ShieldCheck size={20} />,
+          role: "Intelligence & Safety",
+          companies: ["LiveRamp (RAMP)", "DoubleVerify (DV)", "Integral Ad Science (IAS)", "Nielsen", "Oracle Advertising"],
+          analystNote: "The 'tax' for safety and targeting. Includes moat/IAS (viewability), ID resolution (LiveRamp), and 3rd party audience segments."
+        },
+        {
+          id: 'ssp',
+          label: "SSP & Exchange",
+          value: 10,
+          color: "bg-rose-500",
+          icon: <Server size={20} />,
+          role: "Supply Monetization",
+          companies: ["Magnite (MGNI)", "PubMatic (PUBM)", "Google AdX", "Index Exchange", "OpenX"],
+          analystNote: "The sell-side pipe. Highly commoditized (race-to-zero fees) unless they have unique supply access (SPO - Supply Path Optimization)."
+        },
+        {
+          id: 'pub',
+          label: "Working Media (Publisher)",
+          value: 55, // Calculated remainder
+          color: "bg-emerald-500",
+          icon: <Building2 size={20} />,
+          role: "Media Owner",
+          companies: ["Disney/Hulu", "Spotify", "New York Times", "Roblox", "NBCUniversal (Peacock)"],
+          analystNote: "What the publisher actually keeps. In open web, this is often ~50-60%. Premium publishers are trying to bypass the chain via Direct/PMP deals to recapture margin."
+        }
+      ]
+    },
+    walledGarden: {
+      title: "Walled Garden (Social/Search)",
+      description: "Integrated ecosystem (e.g., Meta, Google Search). Lower visible fees, but higher opacity and platform control.",
+      steps: [
+        {
+          id: 'agency_wg',
+          label: "Agency / Creative",
+          value: 10,
+          color: "bg-blue-500",
+          icon: <Layers size={20} />,
+          role: "Creative & Mgmt",
+          companies: ["Tinuiti", "Jellyfish", "Dept", "In-house Teams", "Traditional Agencies"],
+          analystNote: "Fees are lower for pure media buying as platforms are 'self-serve', but creative production costs (video, reels) are higher."
+        },
+        {
+          id: 'platform',
+          label: "Platform Tech & Data",
+          value: 0, // Visual trick: integrated
+          virtualValue: 25, // For calculation, implied take rate
+          color: "bg-gray-800",
+          icon: <Target size={20} />,
+          role: "The Black Box",
+          companies: ["Meta Ads Manager", "Google Ads", "Amazon Advertising", "TikTok for Business"],
+          analystNote: "The platform takes 100% of the remaining budget. They don't charge a separate 'DSP fee' usually; it's baked into the auction price (CPC/CPM). The 'Take Rate' is internal margin."
+        },
+        {
+          id: 'inventory',
+          label: "O&O Inventory / Network",
+          value: 90, // Remainder
+          color: "bg-emerald-600",
+          icon: <DollarSign size={20} />,
+          role: "Ad Inventory",
+          companies: ["Instagram Feed", "YouTube", "Google Search", "Amazon Search Results", "TikTok Feed"],
+          analystNote: "Since the platform OWNS the inventory (Instagram feed, YouTube search), 'Working Media' and 'Platform Revenue' are the same pocket. Gross Margins here are huge."
+        }
+      ]
+    }
+  };
+
+  const currentData = scenarios[activeScenario];
+  const totalSpend = 100;
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans p-4 md:p-8">
+      <div className="max-w-6xl mx-auto">
+        
+        {/* Header Section */}
+        <header className="mb-8">
+          <div className="flex items-center gap-2 text-indigo-600 mb-2">
+            <PieChart size={24} />
+            <span className="font-bold tracking-wider uppercase text-sm">Ad Spend Mapping • Module 5</span>
+          </div>
+          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">
+            The $100 Waterfall: Where does the value go?
+          </h1>
+          <p className="text-slate-600 max-w-2xl">
+            Mapping margin pools across the value chain. Identify where the "take-rate" sits and which layers are commoditized vs. differentiated.
+          </p>
+        </header>
+
+        {/* Controls */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+          <div className="flex bg-slate-100 p-1 rounded-lg">
+            <button
+              onClick={() => { setActiveScenario('openWeb'); setSelectedStep(null); }}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${activeScenario === 'openWeb' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+            >
+              Open Programmatic
+            </button>
+            <button
+              onClick={() => { setActiveScenario('walledGarden'); setSelectedStep(null); }}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-all ${activeScenario === 'walledGarden' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+            >
+              Walled Gardens
+            </button>
+          </div>
+          <div className="flex items-center gap-6 text-sm">
+            <div className="flex flex-col">
+              <span className="text-slate-400 text-xs uppercase font-bold">Gross Spend</span>
+              <span className="font-mono font-bold text-lg">$100.00</span>
+            </div>
+            <div className="h-8 w-px bg-slate-200"></div>
+            <div className="flex flex-col">
+              <span className="text-slate-400 text-xs uppercase font-bold">Intermediaries</span>
+              <span className="font-mono font-bold text-lg text-rose-500">
+                -${activeScenario === 'openWeb' ? 45 : 10}
+              </span>
+            </div>
+             <div className="h-8 w-px bg-slate-200"></div>
+            <div className="flex flex-col">
+              <span className="text-slate-400 text-xs uppercase font-bold">Working Media</span>
+              <span className="font-mono font-bold text-lg text-emerald-600">
+                ${activeScenario === 'openWeb' ? 55 : 90}*
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          
+          {/* VISUALIZATION COLUMN */}
+          <div className="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <h3 className="text-lg font-semibold mb-6 flex items-center gap-2">
+              <TrendingUp size={18} className="text-slate-400" />
+              Flow of Funds
+            </h3>
+            
+            <div className="relative pt-4 pb-12 px-4">
+              {/* The "Pipe" Background */}
+              <div className="absolute left-8 top-0 bottom-0 w-2 bg-slate-100 rounded-full"></div>
+
+              {currentData.steps.map((step, index) => {
+                const isPublisher = index === currentData.steps.length - 1;
+                
+                return (
+                  <div 
+                    key={step.id}
+                    onClick={() => setSelectedStep(step)}
+                    className={`group relative flex items-start mb-4 cursor-pointer transition-all duration-300 ${selectedStep?.id === step.id ? 'scale-[1.02]' : 'hover:scale-[1.01]'}`}
+                  >
+                    {/* Visual Connector */}
+                    <div className="absolute left-8 top-6 w-8 border-t-2 border-slate-200 border-dashed"></div>
+
+                    {/* Value Bubble */}
+                    <div className={`z-10 w-16 h-16 rounded-full flex items-center justify-center shrink-0 border-4 border-white shadow-md text-white font-bold text-lg ${step.color} transition-colors`}>
+                      {isPublisher ? '' : '-'}${step.value}
+                    </div>
+
+                    {/* Card Content */}
+                    <div className={`ml-6 flex-1 p-4 rounded-xl border transition-all ${selectedStep?.id === step.id ? 'bg-slate-50 border-indigo-200 shadow-md' : 'bg-white border-slate-100 hover:border-slate-300'}`}>
+                      <div className="flex justify-between items-start mb-1">
+                        <div className="flex items-center gap-2">
+                          <span className={`p-1.5 rounded-md ${selectedStep?.id === step.id ? 'bg-white text-indigo-600' : 'bg-slate-100 text-slate-500'}`}>
+                            {step.icon}
+                          </span>
+                          <span className="font-bold text-slate-700">{step.label}</span>
+                        </div>
+                        <span className="text-xs font-semibold uppercase tracking-wider text-slate-400 bg-slate-50 px-2 py-1 rounded">
+                          {step.role}
+                        </span>
+                      </div>
+                      
+                      {/* Bar Visualization within the card */}
+                      <div className="mt-3 mb-2">
+                         <div className="flex justify-between text-xs text-slate-500 mb-1">
+                           <span>Allocation</span>
+                           <span className="font-mono">{step.value}% of Spend</span>
+                         </div>
+                         <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                           <div className={`h-full rounded-full ${step.color}`} style={{ width: `${step.value}%` }}></div>
+                         </div>
+                      </div>
+
+                      {/* Small Company Preview */}
+                      <div className="text-xs text-slate-400 truncate mt-2">
+                        <span className="font-medium">Ex:</span> {step.companies.slice(0, 3).join(", ")}...
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* Total Summary at Bottom */}
+              <div className="ml-24 mt-8 p-4 bg-emerald-50 rounded-xl border border-emerald-100 flex items-center justify-between">
+                <div>
+                  <h4 className="font-bold text-emerald-800">Net to Publisher</h4>
+                  <p className="text-emerald-600 text-sm">The "Working Media" value</p>
+                </div>
+                <div className="text-3xl font-bold text-emerald-700">
+                  ${activeScenario === 'openWeb' ? 55 : 90}
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          {/* DETAILS / ANALYST COLUMN */}
+          <div className="lg:col-span-5 space-y-6">
+            
+            {/* Context Card */}
+            <div className="bg-slate-800 text-white rounded-2xl p-6 shadow-lg">
+              <h3 className="text-lg font-bold mb-2 text-indigo-300">Scenario Context</h3>
+              <p className="text-slate-300 text-sm leading-relaxed mb-4">
+                {currentData.description}
+              </p>
+              {activeScenario === 'walledGarden' && (
+                <div className="bg-slate-700/50 p-3 rounded-lg flex gap-3 items-start text-xs text-slate-300">
+                  <AlertCircle size={16} className="mt-0.5 shrink-0 text-amber-400" />
+                  <p>* Note: While Walled Gardens appear to have 90% working media, the Platform effectively owns the publisher role. The "Tech Fee" is hidden inside the auction price.</p>
+                </div>
+              )}
+            </div>
+
+            {/* Dynamic Analysis Card */}
+            <div className={`rounded-2xl border-2 p-6 transition-all duration-300 ${selectedStep ? 'bg-white border-indigo-100 shadow-md' : 'bg-slate-50 border-dashed border-slate-200'}`}>
+              
+              {!selectedStep ? (
+                <div className="h-64 flex flex-col items-center justify-center text-slate-400 text-center">
+                  <Info size={32} className="mb-2 opacity-50" />
+                  <p className="font-medium">Select a layer in the chart<br/>to view Key Players & Analyst Notes</p>
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className={`p-2 rounded-lg text-white ${selectedStep.color}`}>
+                      {selectedStep.icon}
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold text-slate-800">{selectedStep.label}</h3>
+                      <p className="text-sm text-slate-500 font-medium">{selectedStep.role}</p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    {/* Companies Section */}
+                    <div className="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Key Players / Examples</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {selectedStep.companies.map((co, i) => (
+                          <span key={i} className="px-2 py-1 bg-white border border-slate-200 rounded text-xs font-medium text-slate-700 shadow-sm">
+                            {co}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1 mt-4">Economics</h4>
+                      <div className="flex items-center gap-4 text-sm text-slate-700">
+                         <div className="bg-slate-100 px-3 py-1 rounded-full">
+                           Take Rate: <span className="font-bold">{selectedStep.value}%</span>
+                         </div>
+                         {selectedStep.value > 10 && (
+                            <span className="text-amber-600 text-xs font-medium px-2 py-0.5 bg-amber-50 rounded border border-amber-100">High Margin Pool</span>
+                         )}
+                      </div>
+                    </div>
+
+                    <div className="border-t border-slate-100 pt-4">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-500 mb-2 flex items-center gap-1">
+                        <TrendingUp size={12} />
+                        Analyst Move / Thesis
+                      </h4>
+                      <p className="text-slate-600 text-sm leading-relaxed">
+                        {selectedStep.analystNote}
+                      </p>
+                    </div>
+
+                    {/* Dynamic "Questions that matter" based on selection */}
+                    <div className="bg-slate-50 p-3 rounded-lg border border-slate-100 mt-2">
+                       <h5 className="text-xs font-bold text-slate-500 mb-1">Critical Question:</h5>
+                       <p className="text-sm text-slate-700 italic">
+                         "{selectedStep.id === 'dsp' ? "Does their AI actually improve ROAS enough to justify the fee?" : 
+                           selectedStep.id === 'ssp' ? "Is this layer merely a toll booth or providing unique demand?" :
+                           selectedStep.id === 'data' ? "Is the data deterministic (login) or probabilistic (guesswork)?" :
+                           "Are they capturing value or just facilitating flow?"}"
+                       </p>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+            
+            {/* Legend / Helper */}
+            <div className="grid grid-cols-2 gap-4 text-xs text-slate-500">
+                <div className="bg-white p-3 rounded border border-slate-100">
+                   <strong>Commoditized:</strong> SSPs, Exchanges, generic Networks. Low barrier to entry, price pressure.
+                </div>
+                <div className="bg-white p-3 rounded border border-slate-100">
+                   <strong>Differentiated:</strong> Proprietary Data, Closed-Loop Measurement, Unique Inventory (CTV).
+                </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AdSpendWaterfall;
